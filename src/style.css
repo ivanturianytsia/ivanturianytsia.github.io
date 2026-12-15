@@ -168,13 +168,23 @@ body {
 #farewell a {
   margin-bottom: 0.5rem;
   font-weight: 600;
-  color: #12141a;
-  background: #f2efe9;
+  color: inherit;
+  background: none;
   text-decoration: none;
-  border: 1px solid transparent;
+  border: 1px solid #ffffff3d;
 }
 
 #farewell a:hover {
+  background: #ffffff10;
+}
+
+#farewell .primary {
+  color: #12141a;
+  background: #f2efe9;
+  border: 1px solid transparent;
+}
+
+#farewell .primary:hover {
   background: #fff;
 }
 
