@@ -26,7 +26,7 @@ const YAW_KEYS_RIGHT = ['ArrowRight', 'KeyD'] as const
 const PITCH_KEYS_UP = ['ArrowUp', 'KeyW'] as const
 const PITCH_KEYS_DOWN = ['ArrowDown', 'KeyS'] as const
 
-const LOOK_KEYS: ReadonlySet<string> = new Set<string>([
+export const LOOK_KEYS: ReadonlySet<string> = new Set<string>([
   ...YAW_KEYS_LEFT,
   ...YAW_KEYS_RIGHT,
   ...PITCH_KEYS_UP,

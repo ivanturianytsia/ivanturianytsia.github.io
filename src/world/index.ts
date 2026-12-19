@@ -1,3 +1,4 @@
+import { createHall } from './hall'
 import * as THREE from 'three'
 import { disposeSubtree } from '../dispose'
 import { LIGHTING, OUTSIDE, ROOM, SHADOW, SUN, VIEWPOINT } from './config'
@@ -16,6 +17,7 @@ export interface Spawn {
  * viewer. This whole module graph is hot-swappable — see `src/main.ts`.
  */
 export interface World {
+  readonly exhibits: THREE.Object3D[]
   /** Single root, so mounting and unmounting is one add/remove. */
   readonly root: THREE.Object3D
   readonly environmentIntensity: number
@@ -69,6 +71,9 @@ export function buildWorld(context: WorldContext): World {
   const kit = createKit(context.loadingManager, refreshShadows)
   const pictures = createPictures(context.renderer, refreshShadows, context.loadingManager)
 
+  const hall = createHall(context.loadingManager)
+  hall.rotation.y = Math.PI / 2
+  root.add(hall)
   root.add(sky.mesh)
   root.add(kit.group)
   root.add(sun.group)
@@ -77,6 +82,10 @@ export function buildWorld(context: WorldContext): World {
 
   return {
     root,
+    exhibits: [
+      ...pictures.group.children,
+      ...hall.children.filter((item) => item.userData['label']),
+    ],
     environmentIntensity: LIGHTING.environmentIntensity,
     backgroundBlurriness: OUTSIDE.blurriness,
     backgroundIntensity: OUTSIDE.intensity,
@@ -89,8 +98,6 @@ export function buildWorld(context: WorldContext): World {
       pitch: THREE.MathUtils.degToRad(VIEWPOINT.pitch),
     },
 
-    // Nothing in the room animates yet. Kept as the per-frame hook: return an
-    // update from a world module and call it here.
     update() {},
 
     dispose() {
@@ -103,7 +110,7 @@ export function buildWorld(context: WorldContext): World {
 }
 
 /** How far out to place the sun. Only affects the shadow frustum, not falloff. */
-const SUN_DISTANCE = 14
+const SUN_DISTANCE = 20
 
 /**
  * Warm fill approximating light bounced off the room's own surfaces. See the
@@ -144,7 +151,8 @@ function createSun(direction: THREE.Vector3): Sun {
 
   // Aim at roughly chest height in the middle of the room, so the shadow
   // frustum is centred on what actually matters.
-  light.target.position.set(0, ROOM.height * 0.35, 0)
+  light.target.position.set(5, ROOM.height * 0.35, 0)
+  light.position.x += 5
 
   const { shadow } = light
   shadow.mapSize.set(SHADOW.mapSize, SHADOW.mapSize)

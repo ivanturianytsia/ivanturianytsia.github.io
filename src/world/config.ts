@@ -128,10 +128,6 @@ export interface PropConfig {
 
 export const PROPS: readonly PropConfig[] = [
 
-  // Bookshelves along the east wall, backs to it.
-  { piece: 'Bookcase_2', position: [2.66, 0, -1.6], rotationY: -90 },
-  { piece: 'Bookcase_2', position: [2.66, 0, 0.5], rotationY: -90 },
-
   // Working corner: cauldron by the window wall, chest and barrel stowed.
   { piece: 'Cauldron', position: [-2.1, 0, -2.1], rotationY: 20 },
   { piece: 'Chest_Armature', position: [-2.45, 0, 1.5], rotationY: 90 },
@@ -186,14 +182,9 @@ export const SUN = {
 } as const
 
 export const SHADOW = {
-  /**
-   * Half-extent of the sun's orthographic shadow frustum. Sized to the room's
-   * bounding sphere (radius ≈ 3.47m) and no larger — every metre of slack here
-   * is resolution thrown away, and it shows up directly as a stair-stepped
-   * edge on the patch of light on the floor.
-   */
-  extent: 4.6,
-  mapSize: 4096,
+  // Cover both rooms, including the back wall beyond the stairwell.
+  extent: 10,
+  mapSize: matchMedia('(pointer:coarse)').matches ? 2048 : 4096,
 } as const
 
 export const OUTSIDE = {
@@ -294,15 +285,7 @@ export const VIEWPOINT = {
   /** Standing position on the floor plane, relative to room centre. */
   x: 0,
   z: 0,
-  /**
-   * Initial view direction, degrees. Yaw 0 looks toward -Z (the window).
-   * Angled slightly so the window is off-centre and the sunlit floor is in
-   * frame — dead-on symmetry reads as a screenshot, not a place.
-   */
-  /**
-   * Angled across the room's diagonal so the window and the desk are both in
-   * frame from the start — the light source and the thing it lights.
-   */
+  // Keep the original view of the study.
   yaw: 180,
   pitch: -3,
 } as const
@@ -354,12 +337,7 @@ export const FRAME = {
    * Mount width along the bottom, wider than the sides.
    *
    * This is how picture framing is actually done — a "weighted" mount, because
-   * an even border reads as bottom-heavy to the eye. It also happens to be where
-   * the title goes, so the extra depth earns itself twice.
+   * an even border reads as bottom-heavy to the eye.
    */
-  mountBottom: 0.17,
-
-  /** Cap height of the name printed on the mount. */
-  captionHeight: 0.052,
-  captionColor: '#141414',
+  mountBottom: 0.095,
 } as const

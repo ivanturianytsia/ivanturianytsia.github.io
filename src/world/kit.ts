@@ -149,13 +149,43 @@ function build(group: THREE.Group, pieces: ReadonlyMap<string, THREE.Object3D>):
   const half = size / 2
   for (let ix = 0; ix < cellsX; ix++) {
     group.add(edgePiece('north', ix, cellX(ix), cellZ(0) - half, 0, wall, wallWindow))
-    group.add(edgePiece('south', ix, cellX(ix), cellZ(cellsZ - 1) + half, Math.PI, wall, wallWindow))
+    group.add(
+      edgePiece('south', ix, cellX(ix), cellZ(cellsZ - 1) + half, Math.PI, wall, wallWindow),
+    )
   }
   for (let iz = 0; iz < cellsZ; iz++) {
     group.add(edgePiece('west', iz, cellX(0) - half, cellZ(iz), Math.PI / 2, wall, wallWindow))
+    if (iz === 1) continue
     group.add(
       edgePiece('east', iz, cellX(cellsX - 1) + half, cellZ(iz), -Math.PI / 2, wall, wallWindow),
     )
+  }
+  // The stairwell spans z=3..5. Stretch only the masonry below the shared ceiling.
+  const passage = new THREE.Group()
+  passage.rotation.y = Math.PI / 2
+  group.add(passage)
+  const masonry = (x: number, z: number, angle: number) => {
+    const panel = place(wall, x, -1.2, z, angle)
+    panel.scale.y = (wallHeight + 1.2) / wallHeight
+    passage.add(panel)
+  }
+  for (const x of [-2, 0, 2]) {
+    masonry(x, 13, Math.PI)
+    if (x !== 0) masonry(x, 5, 0)
+    for (const z of [6, 8, 10, 12]) {
+      passage.add(place(floor, x, -1.2, z, 0))
+      const lid = place(floor, x, wallHeight, z, 0)
+      lid.rotateX(Math.PI)
+      passage.add(lid)
+    }
+  }
+  const lid = place(floor, 0, wallHeight, 4, 0)
+  lid.rotateX(Math.PI)
+  passage.add(lid)
+  for (const sign of [-1, 1]) {
+    const angle = (-sign * Math.PI) / 2
+    masonry(sign, 4, angle)
+    for (const z of [6, 8, 10, 12]) masonry(sign * 3, z, angle)
   }
 }
 

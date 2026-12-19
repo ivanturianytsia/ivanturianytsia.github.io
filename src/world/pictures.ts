@@ -2,8 +2,8 @@ import * as THREE from 'three'
 import { FRAME, INTERIOR, KIT, LEVEL, PICTURES, type PictureConfig, type Wall } from './config'
 
 /**
- * Framed pictures hung on the walls, each with its filename captioned
- * underneath.
+ * Pictures expose their labels to the pointer.
+ *
  *
  * Textures load asynchronously, so a frame appears immediately and fills in
  * once its image arrives. The frame is also resized at that point to match the
@@ -125,10 +125,9 @@ function createPicture(config: PictureConfig): Picture {
   image.name = 'image'
   group.add(image)
 
-  const caption = createCaption(config.caption)
-  group.add(caption)
+  group.userData = { label: config.caption, url: config.url }
 
-  const parts: PictureParts = { config, frame, mount, image, caption }
+  const parts: PictureParts = { config, frame, mount, image }
   fitToAspect(1, parts)
   placeOnWall(group, config)
 
@@ -152,21 +151,20 @@ interface PictureParts {
   readonly frame: THREE.Mesh
   readonly mount: THREE.Mesh
   readonly image: THREE.Mesh
-  readonly caption: THREE.Mesh
 }
 
 /**
- * Lays out frame, mount, image and name for a given image aspect ratio.
+ * Lays out frame, mount, and image for a given image aspect ratio.
  *
  * Geometry is rebuilt rather than scaled: scaling the group would stretch the
- * frame rail, the mount border and the lettering along with the picture.
+ * frame rail, the mount border along with the picture.
  *
  * Everything is positioned relative to the image, which stays centred on the
  * group's origin. The mount is taller below than above, so its own centre sits
  * slightly low — hence the offset applied to both the mount and the frame.
  */
 function fitToAspect(aspect: number, parts: PictureParts): void {
-  const { config, frame, mount, image, caption } = parts
+  const { config, frame, mount, image } = parts
   const { mount: side, mountBottom, border, depth } = FRAME
 
   const imageHeight = config.height
@@ -183,76 +181,14 @@ function fitToAspect(aspect: number, parts: PictureParts): void {
   mount.position.set(0, mountOffsetY, depth / 2 + 0.0012)
 
   frame.geometry.dispose()
-  frame.geometry = new THREE.BoxGeometry(
-    mountWidth + border * 2,
-    mountHeight + border * 2,
-    depth,
-  )
+  frame.geometry = new THREE.BoxGeometry(mountWidth + border * 2, mountHeight + border * 2, depth)
   frame.position.y = mountOffsetY
 
   image.geometry.dispose()
   image.geometry = new THREE.PlaneGeometry(imageWidth, imageHeight)
   image.position.z = depth / 2 + 0.0022
-
-  // Printed on the mount, centred in the band below the image.
-  caption.position.set(0, -(imageHeight / 2 + mountBottom / 2), depth / 2 + 0.0032)
 }
 
-/** Aspect ratio of the caption canvas. Wide enough for a long filename. */
-const CAPTION_ASPECT = 10
-const CAPTION_CANVAS_WIDTH = 1024
-
-/**
- * Renders caption text into a canvas and hangs it on the wall as a small
- * transparent plane — a museum label.
- *
- * A CanvasTexture keeps this dependency-free: no font loader, no TextGeometry,
- * no extra package. The text is drawn at 1024px wide and minified down, so it
- * stays crisp well past the size it is displayed at.
- */
-function createCaption(text: string): THREE.Mesh {
-  const width = CAPTION_CANVAS_WIDTH
-  const height = Math.round(width / CAPTION_ASPECT)
-
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-
-  const context = canvas.getContext('2d')
-  if (context === null) {
-    throw new Error('2D canvas context unavailable — cannot render captions')
-  }
-
-  const fontSize = Math.round(height * 0.62)
-  context.font = `500 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`
-  context.fillStyle = FRAME.captionColor
-  context.textAlign = 'center'
-  context.textBaseline = 'middle'
-  context.fillText(text, width / 2, height / 2, width * 0.96)
-
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-
-  const planeHeight = FRAME.captionHeight / 0.62
-  const material = new THREE.MeshBasicMaterial({
-    map: texture,
-    transparent: true,
-    // Flat against a wall with nothing behind it, so skip depth writes and
-    // avoid transparency-sorting artifacts against the wall surface.
-    depthWrite: false,
-  })
-
-  const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(planeHeight * CAPTION_ASPECT, planeHeight),
-    material,
-  )
-  mesh.name = 'caption'
-  mesh.position.z = 0.002
-
-  return mesh
-}
-
-/** Positions and orients a picture group flat against its wall, facing inward. */
 function placeOnWall(group: THREE.Group, config: PictureConfig): void {
   const { halfWidth, halfDepth } = INTERIOR
   const { wall, centerY } = config

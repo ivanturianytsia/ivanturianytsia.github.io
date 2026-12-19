@@ -1,3 +1,4 @@
+import { createTour } from './tour'
 import * as THREE from 'three'
 import { track } from './analytics'
 import { createControls } from './controls'
@@ -32,7 +33,9 @@ const applyOutside = (texture: THREE.Texture | null): void => {
   stage.scene.environment = texture
 }
 
+const tour = createTour(canvas, stage.camera, controls)
 const farewell = createFarewell({
+  busy: tour.busy,
   onConnect: () => track('linkedin_clicked'),
 })
 const loading = createLoadingScreen()
@@ -46,7 +49,7 @@ const worldContext = {
 let world = mount(buildWorld(worldContext), true)
 
 stage.onFrame((dt) => {
-  controls.update(dt)
+  tour.update(dt, world)
   world.update(dt)
 })
 
@@ -151,6 +154,7 @@ if (import.meta.hot) {
 
   import.meta.hot.dispose(() => {
     world.dispose()
+    tour.dispose()
     controls.dispose()
     farewell.dispose()
     stage.dispose()

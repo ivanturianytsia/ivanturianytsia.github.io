@@ -28,6 +28,7 @@ function disposeMaterial(material: THREE.Material): void {
  */
 export function disposeSubtree(root: THREE.Object3D): void {
   root.traverse((object) => {
+    if (object instanceof THREE.Sprite) disposeMaterial(object.material)
     if (object instanceof THREE.Mesh) {
       object.geometry.dispose()
 

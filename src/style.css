@@ -40,11 +40,15 @@ body {
   /* Required: without this, a touch swipe scrolls the page instead of
      reaching our pointermove handler. */
   touch-action: none;
-  cursor: grab;
+  cursor:
+    url(/iron.svg) 5 5,
+    pointer;
 }
 
-#stage:active {
-  cursor: grabbing;
+#stage.inspect {
+  cursor:
+    url(/rose.svg) 5 5,
+    pointer;
 }
 
 /* Loading screen: a white line on black, covering the canvas until every asset
@@ -198,3 +202,176 @@ body {
   color: #f2efe9;
   border-color: #ffffff3d;
 }
+
+#aim,
+#pointer-label {
+  position: fixed;
+  pointer-events: none;
+  user-select: none;
+}
+#aim {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 16px;
+  height: 16px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow:
+    0 0 4px #000,
+    inset 0 0 4px #000;
+}
+#aim.active {
+  border-color: #ff68af;
+  background: #ff388a77;
+}
+#pointer-label,
+#exhibit {
+  color: #fff3da;
+  font: 500 15px/1.4 system-ui;
+  background: #080608f5;
+  border: 1px solid #d5b58480;
+  border-radius: 6px;
+  padding: 9px 14px;
+  box-shadow: 0 5px 16px #0005;
+}
+#pointer-label.centered {
+  top: auto !important;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  left: 50% !important;
+  translate: -50% 0;
+  white-space: nowrap;
+  padding: 0;
+  border-radius: 24px;
+  background: #100e0bea;
+}
+#exhibit button {
+  min-height: 44px;
+  font: 600 16px system-ui;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#exhibit {
+  text-align: center;
+  padding: 0;
+  overflow: hidden;
+}
+#exhibit::backdrop {
+  background: #080709cf;
+}
+#exhibit button {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 0;
+  background: #211b16;
+  border: 1px solid #c9ab7a;
+  border-radius: 50%;
+}
+#exhibit button::before,
+#exhibit button::after {
+  content: '';
+  grid-area: 1/1;
+  width: 18px;
+  height: 2px;
+  background: #ffe5b8;
+  transform: rotate(45deg);
+}
+#exhibit button::after {
+  transform: rotate(-45deg);
+}
+#exhibit img,
+#exhibit canvas {
+  max-width: 80vw;
+  max-height: 65dvh;
+  object-fit: contain;
+}
+#exhibit p {
+  white-space: pre-line;
+  margin: 6px 0 0;
+}
+
+body:has(#pointer-label.centered:not([hidden])) #hint {
+  opacity: 0;
+}
+
+dialog,
+dialog::backdrop {
+  cursor: url(/iron.svg) 5 5, default;
+}
+#farewell :is(button, a),
+#exhibit button,
+#exhibit::backdrop {
+  cursor: url(/rose.svg) 5 5, pointer;
+}
+
+#pointer-label button:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 20px;
+  background: transparent;
+  border: none;
+  border-radius: inherit;
+  color: inherit;
+  font: inherit;
+  cursor: url(/rose.svg) 5 5, pointer;
+  pointer-events: auto;
+}
+#pointer-label button:hover {
+  background: #ffd89318;
+}
+#pointer-label kbd {
+  order: -1;
+  margin-left: -6px;
+  padding: 2px 7px;
+  border: 1px solid #e8c79090;
+  border-radius: 5px;
+  color: #f3d19b;
+  font: 500 12px/1.4 system-ui;
+}
+#pointer-label button:has(kbd[hidden])::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid #f3d19b;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+
+#exhibit:has(canvas) {
+  width: min(510px, 94vw);
+}
+#exhibit section {
+  padding: 16px;
+  max-height: min(90dvh - 2px, 100dvh - 2em - 8px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#exhibit button {
+  z-index: 1;
+}
+#exhibit canvas {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  max-height: min(56dvh, 500px);
+}
+#exhibit #job-comment {
+  margin: 18px 8px 4px;
+  padding-left: 18px;
+  text-align: left;
+  color: #ede3d2;
+  font: 400 14px/1.5 system-ui;
+  text-wrap: pretty;
+}
+
+#job-comment li + li { margin-top: 12px; }
+#job-comment li::marker { color: #e7c68e; }

@@ -31,6 +31,7 @@ const IDLE_MS = 5_000
 const INTERACTION_EVENTS = ['pointerdown', 'pointermove', 'touchstart', 'keydown'] as const
 
 export interface FarewellOptions {
+  busy?: () => boolean
   /** Fired when the visitor follows the LinkedIn link, by any button. */
   onConnect?: () => void
 }
@@ -92,9 +93,7 @@ export function createFarewell(options: FarewellOptions = {}): Farewell {
   const { signal } = lifetime
 
   function show(): void {
-    // The only suppression there is: don't re-open something already open.
-    // Nothing is persisted, so a page reload starts completely fresh.
-    if (modal.open) return
+    if (modal.open || options.busy?.()) return
     modal.showModal()
   }
 
